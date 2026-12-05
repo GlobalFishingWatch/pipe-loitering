@@ -28,6 +28,12 @@ def options():
     )
 
 
+@pytest.fixture(autouse=True)
+def create_table_hook():
+    with mock.patch.object(raw_pipeline, "create_table_hook") as hook:
+        yield hook
+
+
 def test_dataflow_job_is_labelled(options):
     loitering = raw_pipeline.LoiteringPipeline(options)
 
@@ -48,3 +54,23 @@ def test_delete_query_is_labelled_and_awaited(options):
     query = client.return_value.query
     assert query.call_args.kwargs["job_config"].labels == LABELS
     query.return_value.result.assert_called_once()
+
+
+def test_table_is_created_before_the_delete(options, create_table_hook):
+    loitering = raw_pipeline.LoiteringPipeline(options)
+    loitering.pipeline = mock.Mock()
+    loitering.pipeline.run.return_value.state = PipelineState.FAILED
+    calls = mock.Mock()
+
+    with mock.patch.object(raw_pipeline.bigquery, "Client") as client:
+        create_table_hook.return_value.side_effect = lambda p: calls.create_table(p)
+        client.return_value.query.side_effect = lambda *args, **kwargs: calls.delete()
+        loitering.run()
+
+    table_config = create_table_hook.call_args.args[0]
+    assert table_config.table_id == "project.dataset.raw_loitering"
+    assert table_config.partition_type == "MONTH"
+    assert table_config.partition_field == "loitering_start_timestamp"
+    assert table_config.clustering_fields == ("loitering_start_timestamp",)
+    assert [call[0] for call in calls.mock_calls[:2]] == ["create_table", "delete"]
+    calls.create_table.assert_called_once_with(loitering.gfw_pipeline)

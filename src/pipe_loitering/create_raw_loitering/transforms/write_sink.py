@@ -100,14 +100,6 @@ class WriteSink(beam.PTransform):
         return beam.io.WriteToBigQuery(
             self.sink_table,
             schema=TABLE_SCHEMA,
-            additional_bq_parameters={
-                "timePartitioning": {
-                    "type": "MONTH",
-                    "field": "loitering_start_timestamp",
-                    "requirePartitionFilter": False,
-                },
-                "clustering": {"fields": ["loitering_start_timestamp"]},
-            },
             write_disposition=beam.io.BigQueryDisposition.WRITE_APPEND,
-            create_disposition=beam.io.BigQueryDisposition.CREATE_IF_NEEDED,
+            create_disposition=beam.io.BigQueryDisposition.CREATE_NEVER,
         )
