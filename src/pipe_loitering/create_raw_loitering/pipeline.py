@@ -5,7 +5,9 @@ from types import SimpleNamespace
 from google.cloud import bigquery
 from apache_beam.runners import PipelineState
 from gfw.common.beam.pipeline import Pipeline
+from gfw.common.beam.pipeline.hooks import create_table_hook
 
+from pipe_loitering.create_raw_loitering.table_config import RawLoiteringTableConfig
 from pipe_loitering.create_raw_loitering.transforms.calculate_hourly_stats import (
     CalculateHourlyStats,
 )
@@ -88,12 +90,17 @@ class LoiteringPipeline:
         )
 
         self.options = options
+        self.gfw_pipeline = pipeline
+        self.table_config = RawLoiteringTableConfig(table_id=options.bq_output)
         self.gcloud_params = pipeline.cloud_options
         self.start_date = start_date
         self.end_date = end_date
 
     def run(self):
         bq = bigquery.Client(project=self.gcloud_params.project)
+
+        # The delete below fails on a table that does not exist yet, as in a first run.
+        create_table_hook(self.table_config)(self.gfw_pipeline)
 
         # Ensure we delete any existing rows from the date to be processed.
         # Needed to maintain consistency if are re-processing dates.
