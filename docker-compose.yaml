@@ -1,31 +1,44 @@
 services:
   gcloud:
     image: google/cloud-sdk:latest
+    platform: linux/amd64
     volumes:
-      - "gcp:/root/.config/"
+      - 'gcp:/root/.config/'
     entrypoint: gcloud
 
-  dev:
+  dev: &dev
     image: gfw/pipe-loitering-dev
+    platform: linux/amd64
     build:
-      context: .
       target: dev
-    environment:
-      GOOGLE_CLOUD_PROJECT: world-fishing-827
+    volumes:
+      - '.:/opt/project'
+      - 'gcp:/root/.config/'
+    entrypoint: /bin/bash
+
+  dev_no_gcp:
+    image: gfw/pipe-loitering-dev
+    # Dev container without GCP credentials.
+    <<: *dev
     volumes:
       - ".:/opt/project"
-      - "gcp:/root/.config/"
+
+  prod:
+    image: gfw/pipe-loitering-prod
+    build:
+      target: prod
+    platform: linux/amd64
     entrypoint: /bin/bash
 
   test:
+    image: gfw/pipe-loitering-test
+    platform: linux/amd64
     # Runs tests using the production Docker image.
     # Intended to be executed in the GitHub CI environment.
     build:
-      context: .
       target: test
     entrypoint: "pytest -v"
 
-# Volume to hold GCP authentication
 volumes:
   gcp:
     external: true

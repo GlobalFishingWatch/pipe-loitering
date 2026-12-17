@@ -15,7 +15,7 @@
   </a>
 </p>
 
-[CONTRIBUTING.md]: CONTRIBUTING.md
+[CONTRIBUTING.md]: https://github.com/GlobalFishingWatch/python-app-template/blob/main/CONTRIBUTING.md
 
 ## Introduction
 

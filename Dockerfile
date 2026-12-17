@@ -1,69 +1,80 @@
 # ---------------------------------------------------------------------------------------
-# BASE IMAGE
+# UV
 # ---------------------------------------------------------------------------------------
-FROM python:3.12-slim-bookworm AS base
+# The uv version is pinned here once, for the builder and dev stages.
+FROM ghcr.io/astral-sh/uv:0.10.9 AS uv
 
-# Setup a volume for configuration and authtentication.
+# ---------------------------------------------------------------------------------------
+# BUILDER
+# ---------------------------------------------------------------------------------------
+FROM python:3.12-slim-bookworm AS builder
+
 VOLUME ["/root/.config"]
 
-# Update system and install build tools. Remove unneeded stuff afterwards.
-# Upgrade PIP.
-# Create working directory.
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends gcc g++ build-essential && \
-    rm -rf /var/lib/apt/lists/* && \
-    pip install --upgrade pip && \
-    mkdir -p /opt/project
+# Use uv for high-speed installs
+COPY --from=uv /uv /usr/local/bin/uv
 
-# Set working directory.
-WORKDIR /opt/project
+ENV UV_COMPILE_BYTECODE=1
 
-# ---------------------------------------------------------------------------------------
-# DEPENDENCIES IMAGE (installed project dependencies)
-# ---------------------------------------------------------------------------------------
-# We do this first so when we modify code while development, this layer is reused
-# from cache and only the layer installing the package executes again.
-FROM base AS deps
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+# Install dependencies BEFORE copying anything else, so only a change to
+# requirements.txt invalidates the cache of the (expensive) install layer.
+COPY requirements.txt ./
+RUN uv pip install --system --upgrade pip && \
+    uv pip install --system build && \
+    uv pip install --system --prefix=/install -r requirements.txt
 
-# ---------------------------------------------------------------------------------------
-# Apache Beam integration IMAGE
-# ---------------------------------------------------------------------------------------
-FROM deps AS beam
-# Copy files from official SDK image, including script/dependencies.
-# IMPORTANT: This version must match the one in requirements.txt
-COPY --from=apache/beam_python3.12_sdk:2.69.0 /opt/apache/beam /opt/apache/beam
-
-# Set the entrypoint to Apache Beam SDK launcher.
-ENTRYPOINT ["/opt/apache/beam/boot"]
+COPY pyproject.toml README.md ./
+COPY src ./src
+RUN uv pip install --system --prefix=/install --no-deps .
 
 # ---------------------------------------------------------------------------------------
 # PRODUCTION IMAGE
 # ---------------------------------------------------------------------------------------
-FROM beam AS prod
+FROM python:3.12-slim-bookworm AS prod
 
-COPY . /opt/project
-RUN pip install . && \
-    rm -rf /root/.cache/pip && \
-    rm -rf /opt/project/*
+ENV PYTHONUNBUFFERED=1
+
+# Copy the pre-compiled packages from builder
+COPY --from=builder /install /usr/local
+
+# APACHE BEAM INTEGRATION
+# IMPORTANT: this version must match the apache-beam pin in requirements.txt.
+COPY --from=apache/beam_python3.12_sdk:2.69.0 /opt/apache/beam /opt/apache/beam
+ENTRYPOINT ["/opt/apache/beam/boot"]
+
+WORKDIR /opt/project
 
 # ---------------------------------------------------------------------------------------
-# DEVELOPMENT IMAGE (editable install and development tools)
+# DEVELOPMENT IMAGE
 # ---------------------------------------------------------------------------------------
-FROM beam AS dev
+# Built on prod, which already has the pinned dependencies, so dev doesn't carry a second
+# copy of them. uv leaves the already installed pinned versions alone.
+FROM prod AS dev
 
-COPY . /opt/project
-RUN pip install -e .[lint,test,dev,build]
+VOLUME ["/root/.config"]
+
+COPY --from=uv /uv /usr/local/bin/uv
+
+ENV UV_COMPILE_BYTECODE=1
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends make && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY . .
+RUN uv pip install --system --no-deps -e . && \
+    uv pip install --system --group lint --group dev --group build -r requirements-test.txt
 
 # ---------------------------------------------------------------------------------------
-# TEST IMAGE (This checks that package is properly installed in prod image)
+# TEST IMAGE
 # ---------------------------------------------------------------------------------------
 FROM prod AS test
 
-COPY ./tests /opt/project/tests
-COPY ./requirements-test.txt /opt/project/
-
+COPY ./requirements-test.txt .
 RUN pip install -r requirements-test.txt
 
-WORKDIR /opt/project
+COPY ./tests ./tests
+
+# Suppress all warnings during tests
+# To see/address warnings, run tests in your development environment.
+ENV PYTHONWARNINGS=ignore

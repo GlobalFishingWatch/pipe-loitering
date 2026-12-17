@@ -5,7 +5,7 @@ import logging
 
 from importlib.resources import files
 
-template_dir = files("pipe_loitering").joinpath("merge_raw_loitering")
+template_dir = files("pipe_loitering").joinpath("assets", "queries")
 
 templates = Environment(
     loader=FileSystemLoader(str(template_dir)),
