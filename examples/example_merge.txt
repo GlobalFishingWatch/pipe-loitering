@@ -1,5 +1,5 @@
 pipe-loitering \
-    merge_raw_loitering \
-    --source world-fishing-827.scratch_tomas_ttl30d.raw_loitering \
-    --destination world-fishing-827.scratch_tomas_ttl30d.loitering \
-    --labels '{"environment": "test"}'
+    merge-raw-loitering \
+    --bq-in-raw-loitering world-fishing-827.scratch_tomas_ttl30d.raw_loitering \
+    --bq-out-loitering world-fishing-827.scratch_tomas_ttl30d.loitering \
+    --labels environment=test

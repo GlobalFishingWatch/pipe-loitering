@@ -1,3 +1,4 @@
+import datetime
 import json
 
 from types import SimpleNamespace
@@ -17,11 +18,12 @@ LABELS = {"environment": "test", "stage": "loitering"}
 @pytest.fixture
 def options():
     return SimpleNamespace(
-        bq_input="project.dataset.messages",
-        bq_output="project.dataset.raw_loitering",
-        date_range=("2024-01-01", "2024-01-02"),
-        slow_threshold=2,
-        source_timestamp_field="timestamp",
+        bq_in_messages="project.dataset.messages",
+        bq_out_raw_loitering="project.dataset.raw_loitering",
+        start_date=datetime.date(2024, 1, 1),
+        end_date=datetime.date(2024, 1, 3),
+        slow_threshold_knots=2,
+        messages_timestamp_field="timestamp",
         labels=LABELS,
         unknown_unparsed_args=(),
         unknown_parsed_args={"project": "project"},
@@ -74,3 +76,16 @@ def test_table_is_created_before_the_delete(options, create_table_hook):
     assert table_config.clustering_fields == ("loitering_start_timestamp",)
     assert [call[0] for call in calls.mock_calls[:2]] == ["create_table", "delete"]
     calls.create_table.assert_called_once_with(loitering.gfw_pipeline)
+
+
+def test_delete_query_excludes_the_end_date(options):
+    loitering = raw_pipeline.LoiteringPipeline(options)
+    loitering.pipeline = mock.Mock()
+    loitering.pipeline.run.return_value.state = PipelineState.FAILED
+
+    with mock.patch.object(raw_pipeline.bigquery, "Client") as client:
+        loitering.run()
+
+    query = client.return_value.query.call_args.args[0]
+    assert "DATE(loitering_end_timestamp) >= '2024-01-01'" in query
+    assert "DATE(loitering_end_timestamp) < '2024-01-03'" in query

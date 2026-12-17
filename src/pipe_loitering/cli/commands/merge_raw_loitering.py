@@ -5,8 +5,8 @@ from gfw.common.cli import Command, Option
 
 from pipe_loitering.merge_raw_loitering import run
 
-HELP_BQ_INPUT = "Source date-partitioned table to read daily loitering events from."
-HELP_BQ_OUTPUT = "Destination table to write consolidated loitering events to."
+HELP_BQ_IN_RAW = "Date-partitioned table to read the raw loitering events from."
+HELP_BQ_OUT_LOITERING = "Table to write the consolidated loitering events to."
 
 
 class MergeRawLoitering(Command):
@@ -21,8 +21,8 @@ class MergeRawLoitering(Command):
     @property
     def options(self):
         return [
-            Option("--bq-input", type=str, required=True, help=HELP_BQ_INPUT),
-            Option("--bq-output", type=str, required=True, help=HELP_BQ_OUTPUT),
+            Option("--bq-in-raw-loitering", type=str, required=True, help=HELP_BQ_IN_RAW),
+            Option("--bq-out-loitering", type=str, required=True, help=HELP_BQ_OUT_LOITERING),
         ]
 
     @classmethod

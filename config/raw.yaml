@@ -1,6 +1,7 @@
-bq_input: world-fishing-827.pipe_ais_v3_internal.research_messages
-bq_output: world-fishing-827.scratch_tomas_ttl30d.raw_loitering_cli
-date_range: ["2018-01-01", "2018-01-01"]
+bq_in_messages: world-fishing-827.pipe_ais_v3_internal.research_messages
+bq_out_raw_loitering: world-fishing-827.scratch_tomas_ttl30d.raw_loitering_cli
+start_date: "2018-01-01"
+end_date: "2018-01-02"
 
 project: world-fishing-827
 runner: dataflow
