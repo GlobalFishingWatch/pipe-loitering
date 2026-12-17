@@ -32,8 +32,8 @@ classifiers = [
 ]
 requires-python = ">= 3.12"
 dependencies = [
-    "apache-beam[gcp]~=2.69",
-    "gfw-common~=0.3.1",
+    "apache-beam[gcp]~=2.78",
+    "gfw-common[bq,beam]~=0.28.0",
     "google-cloud-bigquery~=3.0",
     "jinja2~=3.1",
 ]
