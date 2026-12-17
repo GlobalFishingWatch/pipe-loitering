@@ -1,4 +1,4 @@
-import pipe_loitering.create_raw_loitering.transforms.calculate_hourly_stats as stats
+import pipe_loitering.pipelines.create_raw_loitering.transforms.calculate_hourly_stats as stats
 import datetime as dt
 import pytest
 

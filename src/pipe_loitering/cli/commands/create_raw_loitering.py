@@ -3,7 +3,8 @@ from types import SimpleNamespace
 
 from gfw.common.cli import Command, Option, date_range_options
 
-from pipe_loitering.create_raw_loitering.pipeline import run
+from pipe_loitering.pipelines.create_raw_loitering import main
+from pipe_loitering.pipelines.create_raw_loitering.config import CreateRawLoiteringConfig
 
 HELP_BQ_IN_MESSAGES = (
     "Table to read messages from, in the format 'PROJECT.DATASET.TABLE'. "
@@ -41,4 +42,4 @@ class CreateRawLoitering(Command):
 
     @classmethod
     def run(cls, config: SimpleNamespace, **kwargs: Any) -> Any:
-        return run(config, **kwargs)
+        return main.run(CreateRawLoiteringConfig.from_namespace(config), **kwargs)

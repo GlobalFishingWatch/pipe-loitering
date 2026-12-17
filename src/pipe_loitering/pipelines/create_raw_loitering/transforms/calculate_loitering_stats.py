@@ -1,5 +1,5 @@
 import apache_beam as beam
-from pipe_loitering.create_raw_loitering.transforms.calculate_hourly_stats import (
+from pipe_loitering.pipelines.create_raw_loitering.transforms.calculate_hourly_stats import (
     calculate_total_hours,
     calculate_total_distance,
 )

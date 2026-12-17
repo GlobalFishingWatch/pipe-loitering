@@ -63,8 +63,8 @@ def calculate_slow_groups(segment, window=beam.DoFn.WindowParam):
 
 
 class GroupLoiteringRanges(beam.PTransform):
-    def __init__(self, date_range):
-        self.buffer_date = date_range[0]
+    def __init__(self, buffer_date):
+        self.buffer_date = buffer_date
 
     def expand(self, pcoll):
         return (

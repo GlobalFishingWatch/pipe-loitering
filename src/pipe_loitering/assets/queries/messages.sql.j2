@@ -1,0 +1,14 @@
+SELECT
+    ssvid,
+    seg_id,
+    timestamp,
+    meters_to_prev,
+    hours,
+    lat,
+    lon,
+    distance_from_shore_m
+FROM
+    `{{ source_messages }}`
+WHERE
+    DATE({{ timestamp_field }}) >= '{{ start_date }}'
+    AND DATE({{ timestamp_field }}) < '{{ end_date }}'
