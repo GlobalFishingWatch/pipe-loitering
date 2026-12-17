@@ -34,7 +34,7 @@ Created by pipe-loitering: {get_pipe_ver()}.
 used to later aggregate into actual loitering events.
 * https://github.com/GlobalFishingWatch/pipe-loitering
 * Source: {opts.bq_in_messages}
-* Threshold speed (knots): {opts.slow_threshold}
+* Threshold speed (knots): {opts.slow_threshold_knots}
 """
 
 
@@ -77,7 +77,7 @@ class LoiteringPipeline:
                 labels=options.labels,
                 source_timestamp_field=options.messages_timestamp_field,
             )
-            | CalculateHourlyStats(slow_threshold=options.slow_threshold)
+            | CalculateHourlyStats(slow_threshold=options.slow_threshold_knots)
             | SlidingWindowByDay()
             | GroupLoiteringRanges(date_range=date_range)
             | CalculateLoiteringStats()

@@ -35,7 +35,7 @@ class CreateRawLoitering(Command):
             Option("--bq-in-messages", type=str, required=True, help=HELP_BQ_IN_MESSAGES),
             Option("--bq-out-raw-loitering", type=str, required=True, help=HELP_BQ_OUT_RAW),
             *date_range_options(),
-            Option("--slow-threshold", type=float, default=2, help=HELP_SLOW_THRESHOLD),
+            Option("--slow-threshold-knots", type=float, default=2, help=HELP_SLOW_THRESHOLD),
             Option("--messages-timestamp-field", type=str, default="timestamp", help=HELP_TS),
         ]
 

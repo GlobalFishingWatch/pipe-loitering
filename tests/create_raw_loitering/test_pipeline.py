@@ -22,7 +22,7 @@ def options():
         bq_out_raw_loitering="project.dataset.raw_loitering",
         start_date=datetime.date(2024, 1, 1),
         end_date=datetime.date(2024, 1, 3),
-        slow_threshold=2,
+        slow_threshold_knots=2,
         messages_timestamp_field="timestamp",
         labels=LABELS,
         unknown_unparsed_args=(),
