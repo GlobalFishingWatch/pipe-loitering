@@ -3,7 +3,8 @@ from types import SimpleNamespace
 
 from gfw.common.cli import Command, Option
 
-from pipe_loitering.merge_raw_loitering import run
+from pipe_loitering.pipelines.merge_raw_loitering import main
+from pipe_loitering.pipelines.merge_raw_loitering.config import MergeRawLoiteringConfig
 
 HELP_BQ_IN_RAW = "Date-partitioned table to read the raw loitering events from."
 HELP_BQ_OUT_LOITERING = "Table to write the consolidated loitering events to."
@@ -27,4 +28,4 @@ class MergeRawLoitering(Command):
 
     @classmethod
     def run(cls, config: SimpleNamespace, **kwargs: Any) -> Any:
-        return run(config, **kwargs)
+        return main.run(MergeRawLoiteringConfig.from_namespace(config), **kwargs)
