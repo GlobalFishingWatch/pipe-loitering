@@ -113,17 +113,17 @@ def get_table(destination_table: str) -> bigquery.table.Table:
 def run(options):
     query_template = templates.get_template("aggregate.sql.j2")
     query = query_template.render(
-        source_daily_partitioned_table=options.bq_input,
+        source_daily_partitioned_table=options.bq_in_raw_loitering,
     )
 
-    logging.info("Running the following query to push data to %s", options.bq_output)
+    logging.info("Running the following query to push data to %s", options.bq_out_loitering)
     logging.info(query)
 
     job = bq_client.query(
         query,
         bigquery.QueryJobConfig(
             write_disposition=bigquery.job.WriteDisposition.WRITE_TRUNCATE,
-            destination=options.bq_output,
+            destination=options.bq_out_loitering,
             clustering_fields=["loitering_start_timestamp", "ssvid"],
             time_partitioning=bigquery.table.TimePartitioning(
                 type_=bigquery.table.TimePartitioningType.MONTH,
@@ -136,13 +136,13 @@ def run(options):
     logging.info("Waiting for query job to be done")
     job.result()
 
-    table = get_table(options.bq_output)
+    table = get_table(options.bq_out_loitering)
     table.schema = list(SCHEMA_SCHEMAFIELDS)
     table.description = f"""
 Created by pipe-loitering: {get_pipe_ver()}.
 * Consolidated loitering events
 * https://github.com/GlobalFishingWatch/pipe-loitering
-* Source: {options.bq_input}
+* Source: {options.bq_in_raw_loitering}
 """
     table.require_partition_filter = True
     table.labels = options.labels

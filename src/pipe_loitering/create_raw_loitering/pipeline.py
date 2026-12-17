@@ -27,25 +27,21 @@ from pipe_loitering.utils.ver import get_pipe_ver
 logger = logging.getLogger(__name__)
 
 
-def parse_yyyy_mm_dd_param(value):
-    return dt.datetime.strptime(value, "%Y-%m-%d")
-
-
 def get_description(opts):
     return f"""
 Created by pipe-loitering: {get_pipe_ver()}.
 * Daily static loitering events. This is an intermediate internal table that's
 used to later aggregate into actual loitering events.
 * https://github.com/GlobalFishingWatch/pipe-loitering
-* Source: {opts.bq_input}
+* Source: {opts.bq_in_messages}
 * Threshold speed (knots): {opts.slow_threshold}
 """
 
 
 DELETE_QUERY = """
     DELETE FROM `{table}`
-    WHERE DATE({partitioning_field})
-    BETWEEN '{start_date}' AND '{end_date}'
+    WHERE DATE({partitioning_field}) >= '{start_date}'
+    AND DATE({partitioning_field}) < '{end_date}'
 """
 
 
@@ -66,32 +62,31 @@ class LoiteringPipeline:
 
         self.pipeline = pipeline.pipeline
 
-        start_date_str, end_date_str = options.date_range
-
-        start_date = parse_yyyy_mm_dd_param(start_date_str).date()
-        end_date = parse_yyyy_mm_dd_param(end_date_str).date()
+        start_date = options.start_date
+        end_date = options.end_date
 
         start_date_with_buffer = start_date - dt.timedelta(days=1)
+        # The range includes the start date and excludes the end date, as the CLI dates.
         date_range = (start_date_with_buffer, end_date)
 
         (
             self.pipeline
             | ReadSource(
                 date_range=date_range,
-                source_table=options.bq_input,
+                source_table=options.bq_in_messages,
                 labels=options.labels,
-                source_timestamp_field=options.source_timestamp_field,
+                source_timestamp_field=options.messages_timestamp_field,
             )
             | CalculateHourlyStats(slow_threshold=options.slow_threshold)
             | SlidingWindowByDay()
             | GroupLoiteringRanges(date_range=date_range)
             | CalculateLoiteringStats()
-            | WriteSink(sink_table=options.bq_output)
+            | WriteSink(sink_table=options.bq_out_raw_loitering)
         )
 
         self.options = options
         self.gfw_pipeline = pipeline
-        self.table_config = RawLoiteringTableConfig(table_id=options.bq_output)
+        self.table_config = RawLoiteringTableConfig(table_id=options.bq_out_raw_loitering)
         self.gcloud_params = pipeline.cloud_options
         self.start_date = start_date
         self.end_date = end_date
@@ -105,14 +100,14 @@ class LoiteringPipeline:
         # Ensure we delete any existing rows from the date to be processed.
         # Needed to maintain consistency if are re-processing dates.
         logger.info(
-            "Deleting events from {} whose end_date is in the range [{},{}] (inclusive)...".format(
-                self.options.bq_output, self.start_date, self.end_date
+            "Deleting events from {} whose end_date is in the range [{}, {})...".format(
+                self.options.bq_out_raw_loitering, self.start_date, self.end_date
             )
         )
 
         bq.query(
             DELETE_QUERY.format(
-                table=self.options.bq_output,
+                table=self.options.bq_out_raw_loitering,
                 partitioning_field="loitering_end_timestamp",
                 start_date=self.start_date,
                 end_date=self.end_date,
@@ -125,7 +120,7 @@ class LoiteringPipeline:
 
         if result.state == PipelineState.DONE:
             logger.info("Updating table description...")
-            table = bq.get_table(self.options.bq_output)
+            table = bq.get_table(self.options.bq_out_raw_loitering)
             table.description = get_description(self.options)
             bq.update_table(table, ["description"])
             logger.info("Ok.")
