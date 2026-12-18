@@ -35,13 +35,21 @@ periods in which a vessel moves slowly, from vessel position data.
 - [Usage](#usage)
   * [Using the CLI](#using-the-cli)
   * [Config files](#config-files)
+- [References](#references)
 
 ## Introduction
 
 <div align="justify">
 
-Detects loitering events: periods in which a vessel moves slowly, from vessel position data.
+Loitering is a behavior of interest in the monitoring of fishing and cargo vessels:
+for example, a cargo vessel that loiters at sea long enough to receive the catch of a fishing
+vessel can be taking part in a transshipment. [[1]](#1)
+Global Fishing Watch computes vessel tracks from the AIS (Automatic Identification System)
+messages that vessels broadcast. [[2]](#2)
 
+`pipe-loitering` detects the loitering events in those tracks.
+This repository's definition is the following (the thresholds are the ones of this pipeline,
+not of the references).
 A vessel track is split into hourly pieces, and an hour is *slow* when the vessel's average speed
 in it is below a threshold (2 knots by default).
 A *loitering event* is a run of consecutive slow hours of the same track segment.
@@ -210,6 +218,17 @@ use these as a starting point rather than hand-writing one from scratch.
 pipe-loitering daily-loitering -c config/daily-loitering/bq-1-day.yaml
 pipe-loitering loitering -c config/loitering/bq-full-history.yaml
 ```
+
+## References
+
+<a id="1">[1]</a> Miller, N. A., Roan, A., Hochberg, T., Amos, J., Kroodsma, D. A. (2018).
+Identifying Global Patterns of Transshipment Behavior. Frontiers in Marine Science, 5, 240.
+https://doi.org/10.3389/fmars.2018.00240
+
+<a id="2">[2]</a> Kroodsma, D. A., Mayorga, J., Hochberg, T., Miller, N. A., Boerder, K., Ferretti,
+F., Wilson, A., Bergman, B., White, T. D., Block, B. A., Woods, P., Sullivan, B., Costello, C. J.,
+Worm, B. (2018). Tracking the global footprint of fisheries. Science, 359(6378), 904-908.
+https://doi.org/10.1126/science.aao5646
 
 ## License
 
