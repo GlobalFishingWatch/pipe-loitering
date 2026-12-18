@@ -67,3 +67,8 @@ def test_run_sets_the_table_metadata() -> None:
     assert table.labels == LABELS
     assert table.schema == schemas.get_schema("loitering.json")
     assert "pipe-loitering" in table.description
+
+
+def test_run_uses_mocked_bigquery_clients_by_default() -> None:
+    """Checks that, without a client factory, the run uses the mocked clients when configured."""
+    run(config(mock_bq_clients=True))

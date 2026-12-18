@@ -6,6 +6,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import apache_beam as beam
+import pytest
 
 from apache_beam.pvalue import PCollection
 from apache_beam.testing.util import assert_that
@@ -16,6 +17,7 @@ from gfw.common.bigquery.helper import BigQueryHelper
 
 from pipe_loitering.assets import schemas
 from pipe_loitering.pipelines.daily_loitering.config import DailyLoiteringConfig
+import pipe_loitering.pipelines.daily_loitering.main as main_module
 from pipe_loitering.pipelines.daily_loitering.main import messages_query, run
 
 
@@ -141,3 +143,17 @@ def test_run(tmp_path: Path) -> None:
     assert delete.kwargs["job_config"].labels == {"environment": "test"}
     assert "DATE(loitering_end_timestamp) >= '2024-01-02'" in delete.args[0]
     assert "DATE(loitering_end_timestamp) < '2024-01-03'" in delete.args[0]
+
+
+@pytest.mark.parametrize("mocked", [True, False])
+def test_run_builds_the_default_bigquery_factories(mocker, mocked: bool) -> None:
+    """Checks that, without factories, the BigQuery clients are mocked only when configured."""
+    mocker.patch("pipe_loitering.pipelines.daily_loitering.main.Pipeline")
+    read = mocker.spy(main_module.ReadFromBigQuery, "get_client_factory")
+    write = mocker.spy(main_module.WriteToBigQueryWrapper, "get_client_factory")
+    bq = mocker.spy(main_module.BigQueryHelper, "get_client_factory")
+
+    run(config(mock_bq_clients=mocked))
+
+    for factory in (read, write, bq):
+        assert factory.call_args.kwargs == {"mocked": mocked}
