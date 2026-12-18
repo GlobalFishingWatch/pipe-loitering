@@ -43,9 +43,9 @@ def test_messages_query_starts_one_day_before_the_range() -> None:
     )
 
 
-# Beam's Python reference runner. Prism, the one the other pipe repos test on, drops the groups
-# of the sliding windows of this pipeline (GroupByKey after SlidingWindows outputs nothing).
-RUNNER = "FnApiRunner"
+# Beam's local runner, named explicitly: DirectRunner would fall back to other runners for
+# pipelines Prism doesn't support.
+RUNNER = "PrismRunner"
 
 T0 = datetime.datetime(2024, 1, 2, 9)
 EVERY = datetime.timedelta(minutes=10)

@@ -14,6 +14,7 @@ from pipe_loitering.pipelines.daily_loitering.transforms.group_loitering_ranges 
     GroupLoiteringRanges,
 )
 from pipe_loitering.pipelines.daily_loitering.transforms.window_by_day import (
+    AssignHourlyWindows,
     SlidingWindowByDay,
 )
 
@@ -39,6 +40,7 @@ class DetectDailyLoitering(PTransform):
         """Detect the raw loitering events of the message rows."""
         return (
             messages
+            | AssignHourlyWindows()
             | CalculateHourlyStats(slow_threshold=self.slow_threshold_knots)
             | SlidingWindowByDay()
             | GroupLoiteringRanges(buffer_date=self.buffer_date)

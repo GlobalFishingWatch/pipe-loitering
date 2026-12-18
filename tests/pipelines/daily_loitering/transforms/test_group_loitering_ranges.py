@@ -1,6 +1,6 @@
 import apache_beam as beam
 import datetime as dt
-import time
+from pipe_loitering.pipelines.daily_loitering.transforms.window_by_day import to_unix_time
 from types import SimpleNamespace
 import pipe_loitering.pipelines.daily_loitering.transforms.group_loitering_ranges as group
 
@@ -77,7 +77,7 @@ class TestCalculateSlowGroups:
         )
 
         window_end = beam.utils.timestamp.Timestamp(
-            time.mktime(dt.datetime(2020, 1, 3).timetuple())
+            to_unix_time(dt.datetime(2020, 1, 3))
         )
 
         window = SimpleNamespace(end=window_end)
@@ -98,7 +98,7 @@ class TestCalculateSlowGroups:
         )
 
         window_end = beam.utils.timestamp.Timestamp(
-            time.mktime(dt.datetime(2020, 1, 3).timetuple())
+            to_unix_time(dt.datetime(2020, 1, 3))
         )
 
         window = SimpleNamespace(end=window_end)
@@ -120,7 +120,7 @@ class TestCalculateSlowGroups:
         )
 
         window_end = beam.utils.timestamp.Timestamp(
-            time.mktime(dt.datetime(2020, 1, 3).timetuple())
+            to_unix_time(dt.datetime(2020, 1, 3))
         )
 
         window = SimpleNamespace(end=window_end)
