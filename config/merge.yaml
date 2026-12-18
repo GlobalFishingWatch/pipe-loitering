@@ -1,5 +1,0 @@
-bq_in_raw_loitering: world-fishing-827.scratch_tomas_ttl30d.raw_loitering_cli
-bq_out_loitering: world-fishing-827.scratch_tomas_ttl30d.loitering
-
-labels:
-  environment: test

@@ -7,8 +7,8 @@ from gfw.common.cli.actions import NestedKeyValueAction
 from gfw.common.logging import LoggerConfig
 from gfw.common.cli.formatting import default_formatter
 
-from pipe_loitering.cli.commands.create_raw_loitering import CreateRawLoitering
-from pipe_loitering.cli.commands.merge_raw_loitering import MergeRawLoitering
+from pipe_loitering.cli.commands.daily_loitering import DailyLoitering
+from pipe_loitering.cli.commands.loitering import Loitering
 
 from pipe_loitering.version import __version__
 
@@ -24,8 +24,8 @@ def run(args):
         description="Tools for creating loitering events.",
         formatter=default_formatter(max_pos=120),
         subcommands=[
-            CreateRawLoitering,
-            MergeRawLoitering
+            DailyLoitering,
+            Loitering
         ],
         options=[  # Common options for all subcommands.
             Option(
