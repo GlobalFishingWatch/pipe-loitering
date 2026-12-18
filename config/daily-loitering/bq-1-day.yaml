@@ -1,0 +1,28 @@
+# Production inputs of core.ais.v5's loitering stage, on 1 day, to compare the output with
+# the production raw_loitering table.
+# Query parameters:
+bq_in_messages: "gfw-int-ais-datalake.summarized_positions_v1.research_messages"
+bq_out_raw_loitering: "world-fishing-827.scratch_tomas_ttl30d.raw_loitering_20261210"
+start_date: "2026-12-10"
+end_date: "2026-12-11"
+slow_threshold_knots: 2
+
+# Apache Beam / Dataflow options:
+project: world-fishing-827
+runner: DataflowRunner
+max_num_workers: 50
+worker_machine_type: e2-custom-4-5120
+region: us-central1
+subnetwork: regions/us-central1/subnetworks/gfw-internal-us-central1
+service_account_email: engineering-development@world-fishing-827.iam.gserviceaccount.com
+temp_location: "gs://gfw-dataflow-temp-staging-ttl-7/loitering/temp"
+staging_location: "gs://gfw-dataflow-temp-staging-ttl-7/loitering/staging"
+setup_file: "./setup.py"
+job_name: loitering-daily-1-day-20261210
+
+# Labels for cost tracking (label values: lowercase letters, digits, '_' and '-').
+labels:
+  environment: development
+  resource_creator: tomas-link
+  project: ais
+  stage: loitering
