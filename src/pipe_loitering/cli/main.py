@@ -18,7 +18,7 @@ logging.basicConfig(level=logging.INFO)
 HELP_LABELS = "Labels to audit costs over the queries."
 
 
-def run(args):
+def run(args, **kwargs):
     loitering_cli = CLI(
         name="pipe-loitering",
         description="Tools for creating loitering events.",
@@ -48,7 +48,7 @@ def run(args):
         allow_unknown=True
     )
 
-    return loitering_cli.execute(args)
+    return loitering_cli.execute(args, **kwargs)
 
 
 def main():

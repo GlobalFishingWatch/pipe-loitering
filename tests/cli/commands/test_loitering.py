@@ -1,16 +1,16 @@
-"""Tests for the loitering CLI command."""
+"""Tests for the loitering CLI command, run on mocked BigQuery."""
 
 import argparse
 
+from collections.abc import Callable
 from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
 
-from pytest_mock import MockerFixture
+from gfw.common.bigquery.helper import BigQueryHelper
 
 from pipe_loitering.cli import main
-from pipe_loitering.pipelines.loitering.config import LoiteringConfig
 
 
 BASE_ARGS = [
@@ -25,21 +25,35 @@ BASE_ARGS = [
 
 
 @pytest.fixture
-def run(mocker: MockerFixture) -> MagicMock:
-    """Mocks the pipeline run that the CLI calls."""
-    return mocker.patch("pipe_loitering.cli.commands.loitering.main.run")
+def bq_clients() -> list[MagicMock]:
+    """The mocked BigQuery clients that the run created."""
+    return []
 
 
-def test_cli_executes_run_with_the_config(run: MagicMock) -> None:
-    """Checks that the CLI builds the config and passes it to run."""
-    main.run(BASE_ARGS)
+@pytest.fixture
+def bq_client_factory(bq_clients: list[MagicMock]) -> Callable[..., MagicMock]:
+    """A factory of mocked BigQuery clients, which keeps them to check their calls."""
 
-    config = run.call_args.args[0]
-    assert isinstance(config, LoiteringConfig)
-    assert config.bq_in_raw_loitering == "project.dataset.raw_loitering"
-    assert config.bq_out_loitering == "project.dataset.loitering"
-    assert config.mock_bq_clients is False
-    assert config.labels == {"environment": "test"}
+    def factory(**kwargs: object) -> MagicMock:
+        client = BigQueryHelper.get_client_factory(mocked=True)(**kwargs)
+        bq_clients.append(client)
+        return client
+
+    return factory
+
+
+def test_cli_runs_the_query_from_the_arguments_into_the_output_table(
+    bq_client_factory: Callable[..., MagicMock], bq_clients: list[MagicMock]
+) -> None:
+    """Checks that the tables and the labels of the arguments reach the query job."""
+    main.run(BASE_ARGS, bq_client_factory=bq_client_factory)
+
+    (client,) = bq_clients
+    client.query.assert_called_once()
+    job_config = client.query.call_args.kwargs["job_config"]
+    assert "`project.dataset.raw_loitering`" in client.query.call_args.args[0]
+    assert job_config.destination.table_id == "loitering"
+    assert job_config.labels == {"environment": "test"}
 
 
 @pytest.mark.parametrize(
@@ -49,7 +63,7 @@ def test_cli_executes_run_with_the_config(run: MagicMock) -> None:
         ("--bq-out-loitering", "bq_out_loitering"),
     ],
 )
-def test_cli_requires_the_tables(run: MagicMock, option: str, name: str) -> None:
+def test_cli_requires_the_tables(option: str, name: str) -> None:
     """Checks that the CLI rejects a missing input or output table."""
     args = BASE_ARGS.copy()
     index = args.index(option)
@@ -60,8 +74,10 @@ def test_cli_requires_the_tables(run: MagicMock, option: str, name: str) -> None
         main.run(args)
 
 
-def test_config_file_provides_the_tables(run: MagicMock, tmp_path: Path) -> None:
-    """Checks that the tables can come from a config file."""
+def test_config_file_provides_the_tables(
+    tmp_path: Path, bq_client_factory: Callable[..., MagicMock], bq_clients: list[MagicMock]
+) -> None:
+    """Checks that the tables and the labels can come from a config file."""
     config_file = tmp_path / "config.yaml"
     config_file.write_text(
         "bq_in_raw_loitering: project.dataset.raw_loitering\n"
@@ -70,8 +86,9 @@ def test_config_file_provides_the_tables(run: MagicMock, tmp_path: Path) -> None
         "  environment: test\n"
     )
 
-    main.run(["loitering", "-c", str(config_file)])
+    main.run(["loitering", "-c", str(config_file)], bq_client_factory=bq_client_factory)
 
-    config = run.call_args.args[0]
-    assert config.bq_in_raw_loitering == "project.dataset.raw_loitering"
-    assert config.bq_out_loitering == "project.dataset.loitering"
+    (client,) = bq_clients
+    job_config = client.query.call_args.kwargs["job_config"]
+    assert "`project.dataset.raw_loitering`" in client.query.call_args.args[0]
+    assert job_config.destination.table_id == "loitering"
