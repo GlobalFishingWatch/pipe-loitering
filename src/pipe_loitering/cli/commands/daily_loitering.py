@@ -26,7 +26,7 @@ class DailyLoitering(Command):
     @property
     def description(self):
         return (
-            "Detects raw loitering events.\n"
+            "Detects the loitering events of each day.\n"
             "The date range starts at start-date and ends before end-date."
         )
 

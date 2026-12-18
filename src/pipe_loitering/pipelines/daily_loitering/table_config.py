@@ -12,7 +12,7 @@ from pipe_loitering.assets import schemas
 
 SUMMARY = """\
 Daily loitering events: groups of consecutive slow hours of a segment, detected one day at a
-time. This is an intermediate, internal table, that the merge-raw-loitering command later
+time. This is an intermediate, internal table, that the loitering command later
 consolidates into the actual loitering events.
 """
 

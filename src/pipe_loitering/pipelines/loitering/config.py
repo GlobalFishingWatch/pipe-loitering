@@ -1,4 +1,4 @@
-"""Configuration of the merge-raw-loitering pipeline."""
+"""Configuration of the loitering pipeline."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ from gfw.common.config import PipelineConfig
 
 
 @dataclass(frozen=True, kw_only=True)
-class MergeRawLoiteringConfig(PipelineConfig):
-    """Configuration of the merge-raw-loitering pipeline.
+class LoiteringConfig(PipelineConfig):
+    """Configuration of the loitering pipeline.
 
     Merges all the raw loitering events of the source table, with no range of dates.
     """

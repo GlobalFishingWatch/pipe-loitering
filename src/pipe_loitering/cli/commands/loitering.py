@@ -3,21 +3,21 @@ from types import SimpleNamespace
 
 from gfw.common.cli import Command, Option
 
-from pipe_loitering.pipelines.merge_raw_loitering import main
-from pipe_loitering.pipelines.merge_raw_loitering.config import MergeRawLoiteringConfig
+from pipe_loitering.pipelines.loitering import main
+from pipe_loitering.pipelines.loitering.config import LoiteringConfig
 
 HELP_BQ_IN_RAW = "Date-partitioned table to read the raw loitering events from."
 HELP_BQ_OUT_LOITERING = "Table to write the consolidated loitering events to."
 
 
-class MergeRawLoitering(Command):
+class Loitering(Command):
     @property
     def name(cls):
-        return "merge-raw-loitering"
+        return "loitering"
 
     @property
     def description(self):
-        return "Merges the raw loitering events."
+        return "Merges the daily loitering events into whole events."
 
     @property
     def options(self):
@@ -28,4 +28,4 @@ class MergeRawLoitering(Command):
 
     @classmethod
     def run(cls, config: SimpleNamespace, **kwargs: Any) -> Any:
-        return main.run(MergeRawLoiteringConfig.from_namespace(config), **kwargs)
+        return main.run(LoiteringConfig.from_namespace(config), **kwargs)

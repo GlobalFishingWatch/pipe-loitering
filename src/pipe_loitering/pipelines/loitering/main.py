@@ -1,4 +1,4 @@
-"""Merge-raw-loitering pipeline: consolidates the raw loitering events into loitering events."""
+"""Loitering pipeline: consolidates the raw loitering events into loitering events."""
 
 import logging
 
@@ -6,9 +6,9 @@ from typing import Callable
 
 from gfw.common.bigquery.helper import BigQueryHelper
 
-from pipe_loitering.pipelines.merge_raw_loitering.config import MergeRawLoiteringConfig
-from pipe_loitering.pipelines.merge_raw_loitering.queries import LoiteringQuery
-from pipe_loitering.pipelines.merge_raw_loitering.table_config import (
+from pipe_loitering.pipelines.loitering.config import LoiteringConfig
+from pipe_loitering.pipelines.loitering.queries import LoiteringQuery
+from pipe_loitering.pipelines.loitering.table_config import (
     LoiteringTableConfig,
     LoiteringTableDescription,
 )
@@ -18,14 +18,14 @@ from pipe_loitering.version import __version__
 logger = logging.getLogger(__name__)
 
 
-def loitering_query(config: MergeRawLoiteringConfig) -> LoiteringQuery:
+def loitering_query(config: LoiteringConfig) -> LoiteringQuery:
     """Returns the query that merges the raw loitering events of the source table."""
     query = LoiteringQuery(source_raw_loitering=config.bq_in_raw_loitering)
     return query.with_env(config.jinja_env)
 
 
-def run(config: MergeRawLoiteringConfig, bq_client_factory: Callable | None = None) -> None:
-    """Runs the merge-raw-loitering pipeline.
+def run(config: LoiteringConfig, bq_client_factory: Callable | None = None) -> None:
+    """Runs the loitering pipeline.
 
     Args:
         config:

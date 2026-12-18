@@ -1,16 +1,16 @@
-"""Tests the merge-raw-loitering pipeline's main module, run on mocked BigQuery."""
+"""Tests the loitering pipeline's main module, run on mocked BigQuery."""
 
 from gfw.common.bigquery.helper import BigQueryHelper
 
 from pipe_loitering.assets import schemas
-from pipe_loitering.pipelines.merge_raw_loitering.config import MergeRawLoiteringConfig
-from pipe_loitering.pipelines.merge_raw_loitering.main import loitering_query, run
+from pipe_loitering.pipelines.loitering.config import LoiteringConfig
+from pipe_loitering.pipelines.loitering.main import loitering_query, run
 
 
 LABELS = {"environment": "test"}
 
 
-def config(**overrides: object) -> MergeRawLoiteringConfig:
+def config(**overrides: object) -> LoiteringConfig:
     """Returns the pipeline's config, with the fields overridden."""
     fields = {
         "bq_in_raw_loitering": "project.dataset.raw_loitering",
@@ -19,7 +19,7 @@ def config(**overrides: object) -> MergeRawLoiteringConfig:
         "mock_bq_clients": True,
     }
     fields.update(overrides)
-    return MergeRawLoiteringConfig(**fields)
+    return LoiteringConfig(**fields)
 
 
 def test_query_reads_the_raw_loitering_table() -> None:

@@ -1,4 +1,4 @@
-"""Queries of the merge-raw-loitering pipeline."""
+"""Queries of the loitering pipeline."""
 
 import dataclasses
 
