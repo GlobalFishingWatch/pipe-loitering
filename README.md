@@ -1,6 +1,9 @@
 <h1 align="center" style="border-bottom: none;"> pipe-loitering </h1>
 
 <p align="center">
+  <a href="https://github.com/GlobalFishingWatch/pipe-loitering/actions/workflows/ci.yaml">
+    <img alt="CI" src="https://github.com/GlobalFishingWatch/pipe-loitering/actions/workflows/ci.yaml/badge.svg">
+  </a>
   <a href="https://codecov.io/gh/GlobalFishingWatch/pipe-loitering">
     <img alt="Coverage" src="https://codecov.io/gh/GlobalFishingWatch/pipe-loitering/graph/badge.svg?token=iztfEHreCi">
   </a>
