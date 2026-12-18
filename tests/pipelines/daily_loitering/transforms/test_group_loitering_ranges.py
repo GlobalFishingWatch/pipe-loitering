@@ -2,7 +2,7 @@ import apache_beam as beam
 import datetime as dt
 import time
 from types import SimpleNamespace
-import pipe_loitering.pipelines.create_raw_loitering.transforms.group_loitering_ranges as group
+import pipe_loitering.pipelines.daily_loitering.transforms.group_loitering_ranges as group
 
 
 class TestPartitionBucketsIntoDays:

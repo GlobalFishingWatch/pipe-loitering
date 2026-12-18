@@ -1,4 +1,4 @@
-"""Tests the create-raw-loitering pipeline's main module, run on mocked BigQuery."""
+"""Tests the daily-loitering pipeline's main module, run on mocked BigQuery."""
 
 import datetime
 
@@ -15,11 +15,11 @@ from gfw.common.beam.transforms.bigquery import FakeReadFromBigQuery
 from gfw.common.bigquery.helper import BigQueryHelper
 
 from pipe_loitering.assets import schemas
-from pipe_loitering.pipelines.create_raw_loitering.config import CreateRawLoiteringConfig
-from pipe_loitering.pipelines.create_raw_loitering.main import messages_query, run
+from pipe_loitering.pipelines.daily_loitering.config import DailyLoiteringConfig
+from pipe_loitering.pipelines.daily_loitering.main import messages_query, run
 
 
-def config(**overrides: object) -> CreateRawLoiteringConfig:
+def config(**overrides: object) -> DailyLoiteringConfig:
     """Returns the pipeline's config for the test dates, with the fields overridden."""
     fields = {
         "bq_in_messages": "project.dataset.messages",
@@ -29,7 +29,7 @@ def config(**overrides: object) -> CreateRawLoiteringConfig:
         "labels": {"environment": "test"},
     }
     fields.update(overrides)
-    return CreateRawLoiteringConfig(**fields)
+    return DailyLoiteringConfig(**fields)
 
 
 def test_messages_query_starts_one_day_before_the_range() -> None:

@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 from gfw.common.cli import Command, Option, date_range_options
 
-from pipe_loitering.pipelines.create_raw_loitering import main
-from pipe_loitering.pipelines.create_raw_loitering.config import CreateRawLoiteringConfig
+from pipe_loitering.pipelines.daily_loitering import main
+from pipe_loitering.pipelines.daily_loitering.config import DailyLoiteringConfig
 
 HELP_BQ_IN_MESSAGES = (
     "Table to read messages from, in the format 'PROJECT.DATASET.TABLE'. "
@@ -18,10 +18,10 @@ HELP_SLOW_THRESHOLD = "Threshold speed in knots to consider an hour to be slow."
 HELP_TS = "Field of the messages table used to filter its records by date."
 
 
-class CreateRawLoitering(Command):
+class DailyLoitering(Command):
     @property
     def name(cls):
-        return "create-raw-loitering"
+        return "daily-loitering"
 
     @property
     def description(self):
@@ -42,4 +42,4 @@ class CreateRawLoitering(Command):
 
     @classmethod
     def run(cls, config: SimpleNamespace, **kwargs: Any) -> Any:
-        return main.run(CreateRawLoiteringConfig.from_namespace(config), **kwargs)
+        return main.run(DailyLoiteringConfig.from_namespace(config), **kwargs)

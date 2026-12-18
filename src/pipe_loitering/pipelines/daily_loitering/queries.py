@@ -1,4 +1,4 @@
-"""Queries of the create-raw-loitering pipeline."""
+"""Queries of the daily-loitering pipeline."""
 
 import dataclasses
 import datetime

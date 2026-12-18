@@ -2,7 +2,7 @@
 
 import datetime
 
-from pipe_loitering.pipelines.create_raw_loitering.table_config import RawLoiteringTableConfig
+from pipe_loitering.pipelines.daily_loitering.table_config import RawLoiteringTableConfig
 
 
 def test_schema_is_read_from_the_assets() -> None:

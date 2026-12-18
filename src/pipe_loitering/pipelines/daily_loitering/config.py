@@ -1,4 +1,4 @@
-"""Configuration of the create-raw-loitering pipeline."""
+"""Configuration of the daily-loitering pipeline."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ from gfw.common.config import DatePipelineConfig
 
 
 @dataclass(frozen=True, kw_only=True)
-class CreateRawLoiteringConfig(DatePipelineConfig):
-    """Configuration of the create-raw-loitering pipeline.
+class DailyLoiteringConfig(DatePipelineConfig):
+    """Configuration of the daily-loitering pipeline.
 
     Processes the dates in [start_date, end_date).
     """

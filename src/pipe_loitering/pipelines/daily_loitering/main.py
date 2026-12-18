@@ -1,4 +1,4 @@
-"""Create-raw-loitering pipeline: detects the daily loitering events of the messages."""
+"""Daily-loitering pipeline: detects the daily loitering events of the messages."""
 
 import datetime
 
@@ -16,17 +16,17 @@ from gfw.common.beam.pipeline.hooks import (
 from gfw.common.beam.transforms import ReadFromBigQuery, WriteToBigQueryWrapper
 from gfw.common.bigquery.helper import BigQueryHelper
 
-from pipe_loitering.pipelines.create_raw_loitering.config import CreateRawLoiteringConfig
-from pipe_loitering.pipelines.create_raw_loitering.queries import MessagesQuery
-from pipe_loitering.pipelines.create_raw_loitering.table_config import (
+from pipe_loitering.pipelines.daily_loitering.config import DailyLoiteringConfig
+from pipe_loitering.pipelines.daily_loitering.queries import MessagesQuery
+from pipe_loitering.pipelines.daily_loitering.table_config import (
     RawLoiteringTableConfig,
     RawLoiteringTableDescription,
 )
-from pipe_loitering.pipelines.create_raw_loitering.transforms.core import DetectRawLoitering
+from pipe_loitering.pipelines.daily_loitering.transforms.core import DetectDailyLoitering
 from pipe_loitering.version import __version__
 
 
-def messages_query(config: CreateRawLoiteringConfig) -> MessagesQuery:
+def messages_query(config: DailyLoiteringConfig) -> MessagesQuery:
     """Returns the query that reads the messages of the source table.
 
     It starts one day before the config's start date: the detection needs that day as context
@@ -42,13 +42,13 @@ def messages_query(config: CreateRawLoiteringConfig) -> MessagesQuery:
 
 
 def run(
-    config: CreateRawLoiteringConfig,
+    config: DailyLoiteringConfig,
     read_from_bigquery_factory: Callable | None = None,
     write_to_bigquery_factory: Callable | None = None,
     bq_client_factory: Callable | None = None,
     **kwargs: Any,
 ) -> None:
-    """Runs the create-raw-loitering pipeline.
+    """Runs the daily-loitering pipeline.
 
     Args:
         config:
@@ -102,7 +102,7 @@ def run(
                 read_from_bigquery_kwargs={"bigquery_job_labels": config.labels},
             )
         ],
-        core=DetectRawLoitering(
+        core=DetectDailyLoitering(
             buffer_date=config.start_date - datetime.timedelta(days=1),
             slow_threshold_knots=config.slow_threshold_knots,
         ),

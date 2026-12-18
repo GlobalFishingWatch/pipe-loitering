@@ -1,24 +1,24 @@
-"""Core transform of the create-raw-loitering pipeline."""
+"""Core transform of the daily-loitering pipeline."""
 
 import datetime
 
 from apache_beam import PCollection, PTransform
 
-from pipe_loitering.pipelines.create_raw_loitering.transforms.calculate_hourly_stats import (
+from pipe_loitering.pipelines.daily_loitering.transforms.calculate_hourly_stats import (
     CalculateHourlyStats,
 )
-from pipe_loitering.pipelines.create_raw_loitering.transforms.calculate_loitering_stats import (
+from pipe_loitering.pipelines.daily_loitering.transforms.calculate_loitering_stats import (
     CalculateLoiteringStats,
 )
-from pipe_loitering.pipelines.create_raw_loitering.transforms.group_loitering_ranges import (
+from pipe_loitering.pipelines.daily_loitering.transforms.group_loitering_ranges import (
     GroupLoiteringRanges,
 )
-from pipe_loitering.pipelines.create_raw_loitering.transforms.window_by_day import (
+from pipe_loitering.pipelines.daily_loitering.transforms.window_by_day import (
     SlidingWindowByDay,
 )
 
 
-class DetectRawLoitering(PTransform):
+class DetectDailyLoitering(PTransform):
     """Detects the daily loitering events in message rows, as raw loitering rows.
 
     Args:
