@@ -18,6 +18,9 @@
   </a>
 </p>
 
+Detects loitering events of vessels:
+periods in which a vessel moves slowly, from vessel position data.
+
 [contributing guide]: https://github.com/GlobalFishingWatch/python-app-template/blob/main/CONTRIBUTING.md
 [preparing the development environment]: https://github.com/GlobalFishingWatch/python-app-template/blob/main/CONTRIBUTING.md#preparing-the-development-environment
 [git workflow]: https://github.com/GlobalFishingWatch/python-app-template/blob/main/CONTRIBUTING.md#git-workflow
