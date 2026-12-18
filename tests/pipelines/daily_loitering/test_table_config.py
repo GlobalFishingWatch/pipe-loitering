@@ -25,3 +25,15 @@ def test_delete_query_excludes_the_end_date() -> None:
         "WHERE DATE(loitering_end_timestamp) >= '2024-01-02' "
         "AND DATE(loitering_end_timestamp) < '2024-01-03'"
     )
+
+
+def test_delete_query_without_end_date_deletes_from_the_start_date_on() -> None:
+    """Checks the delete query has no upper bound when there is no end date."""
+    table_config = RawLoiteringTableConfig(table_id="project.dataset.raw_loitering")
+
+    query = table_config.delete_query(datetime.date(2024, 1, 2), None)
+
+    assert query == (
+        "DELETE FROM `project.dataset.raw_loitering` "
+        "WHERE DATE(loitering_end_timestamp) >= '2024-01-02'"
+    )

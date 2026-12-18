@@ -98,6 +98,16 @@ class TestCalculateAvgDistanceFromShoreNM:
 
         assert result == 1
 
+    def test_calculate_avg_distance_from_shore_nm_averages_when_no_message_has_hours(self):
+        msgs = [
+            {"hours": None, "distance_from_shore_m": 1852},
+            {"hours": 0, "distance_from_shore_m": 5556},
+        ]
+
+        result = stats.calculate_avg_distance_from_shore_nm(msgs)
+
+        assert result == 2
+
 
 class TestConvertToLoiteringDailyEvents:
     def test_only_one_message(self):
